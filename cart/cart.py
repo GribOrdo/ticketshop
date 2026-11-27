@@ -75,3 +75,28 @@ class Cart:
 
     def __len__(self):
         return sum(self.items.values())
+
+def cart_summary(cart):
+    from promotions.services import preview_discount
+
+    lines = cart.lines()
+
+    subtotal = sum(
+        (line.total for line in lines),
+        Decimal("0.00"),
+    )
+
+    code = cart.session.get(PROMO_SESSION_KEY, "")
+
+    discount, promo_error = preview_discount(
+        code, subtotal
+    )
+
+    return {
+        "lines": lines,
+        "subtotal": subtotal,
+        "discount": discount,
+        "total": subtotal - discount,
+        "promo_code": code,
+        "promo_error": promo_error,
+    }

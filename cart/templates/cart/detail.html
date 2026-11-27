@@ -68,7 +68,50 @@
     </tbody>
 </table>
 
-<h4>Стоимость билетов: {{ total }} ₽</h4>
+<div class="card card-body mb-3">
+
+    <form method="post"
+          action="{% url 'promotions:apply' %}"
+          class="d-flex gap-2">
+
+        {% csrf_token %}
+
+        <input type="text"
+               name="code"
+               maxlength="50"
+               placeholder="Введите промокод"
+               class="form-control">
+
+        <button class="btn btn-outline-primary">
+            Применить
+        </button>
+    </form>
+
+    {% if promo_code %}
+        <p class="mt-3">
+            Промокод: <strong>{{ promo_code }}</strong>
+        </p>
+
+        <form method="post"
+              action="{% url 'promotions:remove' %}">
+            {% csrf_token %}
+
+            <button class="btn btn-sm btn-outline-danger">
+                Удалить промокод
+            </button>
+        </form>
+    {% endif %}
+
+    {% if promo_error %}
+        <p class="text-danger mt-2">
+            {{ promo_error }}
+        </p>
+    {% endif %}
+</div>
+
+<p>Стоимость билетов: {{ subtotal }} ₽</p>
+<p class="text-success">Скидка: {{ discount }} ₽</p>
+<h4>Итого: {{ total }} ₽</h4>
 
 {% else %}
 <p>Корзина пуста.</p>

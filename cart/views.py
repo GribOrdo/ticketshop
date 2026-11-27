@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from .cart import Cart, cart_summary
 
 from catalog.models import SeatCategory
 
@@ -87,8 +88,5 @@ def cart_detail(request):
     return render(
         request,
         "cart/detail.html",
-        {
-            "lines": lines,
-            "total": cart.total_price(),
-        },
+        cart_summary(cart),
     )
