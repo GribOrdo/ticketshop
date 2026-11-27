@@ -50,3 +50,74 @@ erDiagram
     SeatCategory ||--o{ OrderItem : references
     PromoCode o|--o{ Order : discounts
 ```
+## Установка и запуск
+
+Требования: Python 3.12 или новее, Git.
+
+### Windows (PowerShell)
+
+```
+git clone https://github.com/GribOrdo/ticketshop.git ticketshop
+cd ticketshop
+py -m venv venv
+venv\Scripts\Activate.ps1
+```
+
+### Linux / macOS
+
+```
+git clone https://github.com/GribOrdo/ticketshop.git ticketshop
+cd ticketshop
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### Установка зависимостей и запуск
+
+```
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+Главная страница: http://127.0.0.1:8000/
+
+Панель управления: http://127.0.0.1:8000/admin/
+
+### Демонстрационные пользователи
+
+| Роль | Логин | Пароль |
+|---|---|---|
+| Покупатель | buyer | BuyerDemo2026! |
+| Менеджер | manager | ManagerDemo2026! |
+
+Для создания администратора выполнить:
+
+```
+python manage.py createsuperuser
+```
+
+### Демонстрационные промокоды
+
+| Код | Условие |
+|---|---|
+| WELCOME10 | Скидка 10% от 1000 ₽ |
+| SALE500 | Скидка 500 ₽ от 1500 ₽ |
+| BIGSALE | Фиксированная скидка, ограниченная стоимостью заказа |
+| LASTONE | Скидка 20%, одно использование |
+| EXPIRED | Просроченный промокод |
+
+### Автоматические проверки
+
+```
+python manage.py check
+python manage.py makemigrations --check
+python manage.py test
+```
+
+### Дополнительные правила
+
+Заказ может содержать не более шести билетов одного мероприятия независимо от категорий мест. При отмене заказа свободные места возвращаются в продажу. Использование промокода при отмене заказа не восстанавливается.
+
+Команда seed_demo может выполняться повторно и не создаёт дублирующихся записей.
