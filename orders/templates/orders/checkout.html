@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Оформление заказа</h1>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <form method="post">
+            {% csrf_token %}
+
+            {% include "_form_fields.html" %}
+
+            <button class="btn btn-success">
+                Подтвердить заказ
+            </button>
+        </form>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card card-body">
+            <h4>Ваш заказ</h4>
+
+            {% for line in lines %}
+                <p>
+                    {{ line.product.event.name }}
+                    — {{ line.product.name }}
+                    × {{ line.quantity }}
+                    — {{ line.total }} ₽
+                </p>
+            {% endfor %}
+
+            <hr>
+
+            <p>Стоимость: {{ subtotal }} ₽</p>
+            <p>Промокод: {{ promo_code|default:"—" }}</p>
+            <p>Скидка: {{ discount }} ₽</p>
+
+            {% if promo_error %}
+                <p class="text-danger">
+                    {{ promo_error }}
+                </p>
+            {% endif %}
+
+            <h4>Итого: {{ total }} ₽</h4>
+
+            <a href="{% url 'cart:detail' %}">
+                Вернуться в корзину
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

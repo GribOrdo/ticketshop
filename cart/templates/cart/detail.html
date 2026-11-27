@@ -112,6 +112,10 @@
 <p>Стоимость билетов: {{ subtotal }} ₽</p>
 <p class="text-success">Скидка: {{ discount }} ₽</p>
 <h4>Итого: {{ total }} ₽</h4>
+<a href="{% url 'orders:checkout' %}"
+   class="btn btn-success">
+    Оформить заказ
+</a>
 
 {% else %}
 <p>Корзина пуста.</p>

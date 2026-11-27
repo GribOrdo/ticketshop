@@ -37,7 +37,9 @@
     <span class="navbar-text">
         {{ user.username }}
     </span>
-
+<a class="nav-link" href="{% url 'orders:list' %}">
+    Мои заказы
+</a>
     {% if user.is_staff %}
         <a class="nav-link" href="{% url 'admin:index' %}">
             Управление

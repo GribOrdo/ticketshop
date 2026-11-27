@@ -5,10 +5,11 @@ from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("cart/", include("cart.urls")),
-    path("", include("catalog.urls")),
-    path("promotions/", include("promotions.urls")),
     path("accounts/", include("accounts.urls")),
+    path("cart/", include("cart.urls")),
+    path("orders/", include("orders.urls")),
+    path("promotions/", include("promotions.urls")),
+    path("", include("catalog.urls")),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Заказ №{{ order.pk }}</h1>
+
+<p>Статус: {{ order.get_status_display }}</p>
+<p>Дата заказа: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+<p>Покупатель: {{ order.full_name }}</p>
+<p>Телефон: {{ order.phone }}</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Мероприятие</th>
+            <th>Категория</th>
+            <th>Цена</th>
+            <th>Количество</th>
+            <th>Сумма</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in order.items.all %}
+        <tr>
+            <td>
+                {{ item.product.event.name }}
+                <br>
+                {{ item.product.event.starts_at|date:"d.m.Y H:i" }}
+            </td>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.price }} ₽</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.total }} ₽</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>Стоимость билетов: {{ order.subtotal }} ₽</p>
+<p>Промокод: {{ order.promo_code|default:"—" }}</p>
+<p>Скидка: {{ order.discount }} ₽</p>
+
+<h4>Итого: {{ order.total_price }} ₽</h4>
+
+{% if order.can_be_cancelled %}
+<form method="post"
+      action="{% url 'orders:cancel' order.pk %}">
+    {% csrf_token %}
+
+    <button class="btn btn-outline-danger">
+        Отменить заказ
+    </button>
+</form>
+{% endif %}
+
+<a href="{% url 'orders:list' %}">
+    Все мои заказы
+</a>
+{% endblock %}
