@@ -1,0 +1,43 @@
+.product-card img {
+  height: 180px;
+  object-fit: contain;
+  background: #f8f9fa;
+}
+
+.product-photo {
+  max-height: 400px;
+  object-fit: contain;
+  background: #f8f9fa;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body {
+    background-color: #f5f6fa;
+}
+
+.navbar {
+    background-color: #172554 !important;
+}
+
+.event-photo {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.event-card {
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.price {
+    color: #1d4ed8;
+    font-weight: 700;
+}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Афиша — {{ block.super }}{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Афиша мероприятий</h1>
+
+<form method="get" class="card card-body mb-4">
+    {{ form.as_p }}
+    <div>
+        <button class="btn btn-primary" type="submit">
+            Найти
+        </button>
+        <a href="{% url 'catalog:product_list' %}"
+           class="btn btn-outline-secondary">
+            Сбросить
+        </a>
+    </div>
+</form>
+
+<p class="text-muted">
+    Найдено мероприятий: {{ page.paginator.count }}
+</p>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for event in page %}
+        <div class="col">
+            <div class="card event-card h-100">
+                {% if event.image %}
+                    <img src="{{ event.image.url }}"
+                         class="event-photo"
+                         alt="{{ event.name }}">
+                {% else %}
+                    <img src="{% static 'img/no-image.svg' %}"
+                         class="event-photo"
+                         alt="Нет афиши">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5>{{ event.name }}</h5>
+
+                    <p>{{ event.starts_at|date:"d.m.Y H:i" }}</p>
+                    <p>{{ event.venue.name }}</p>
+                    <p>{{ event.category.name }}</p>
+
+                    <a href="{{ event.get_absolute_url }}"
+                       class="btn btn-primary">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p>Мероприятий не найдено.</p>
+    {% endfor %}
+</div>
+
+{% if page.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination">
+        {% if page.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="{% querystring page=page.previous_page_number %}">
+                    Назад
+                </a>
+            </li>
+        {% endif %}
+
+        {% for number in page.paginator.page_range %}
+            <li class="page-item {% if number == page.number %}active{% endif %}">
+                <a class="page-link"
+                   href="{% querystring page=number %}">
+                    {{ number }}
+                </a>
+            </li>
+        {% endfor %}
+
+        {% if page.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="{% querystring page=page.next_page_number %}">
+                    Далее
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

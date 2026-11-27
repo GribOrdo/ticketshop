@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.name }} — {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-5">
+        {% if event.image %}
+            <img class="img-fluid rounded"
+                 src="{{ event.image.url }}"
+                 alt="{{ event.name }}">
+        {% else %}
+            <img class="img-fluid"
+                 src="{% static 'img/no-image.svg' %}"
+                 alt="Нет афиши">
+        {% endif %}
+    </div>
+
+    <div class="col-md-7">
+        <h1>{{ event.name }}</h1>
+
+        <p>
+            <strong>Дата:</strong>
+            {{ event.starts_at|date:"d.m.Y H:i" }}
+        </p>
+
+        <p>
+            <strong>Площадка:</strong>
+            {{ event.venue.name }}
+        </p>
+
+        <p>
+            <strong>Адрес:</strong>
+            {{ event.venue.address }}
+        </p>
+
+        <p>{{ event.description|linebreaksbr }}</p>
+
+        <h3>Категории билетов</h3>
+
+        {% for seat in event.seat_categories.all %}
+            <div class="card card-body mb-3">
+                <h5>{{ seat.name }}</h5>
+                <p class="price">{{ seat.price }} ₽</p>
+
+                {% if seat.in_stock %}
+                    <p class="text-success">
+                        Свободных мест: {{ seat.stock }}
+                    </p>
+                {% else %}
+                    <p class="text-danger">
+                        Нет свободных мест
+                    </p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>Продажа билетов пока не открыта.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
