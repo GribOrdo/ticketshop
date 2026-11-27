@@ -8,6 +8,7 @@ urlpatterns = [
     path("cart/", include("cart.urls")),
     path("", include("catalog.urls")),
     path("promotions/", include("promotions.urls")),
+    path("accounts/", include("accounts.urls")),
 ]
 
 if settings.DEBUG:
