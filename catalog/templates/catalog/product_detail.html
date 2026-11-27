@@ -48,6 +48,23 @@
                     <p class="text-success">
                         Свободных мест: {{ seat.stock }}
                     </p>
+<form method="post"
+      action="{% url 'cart:add' seat.pk %}"
+      class="d-flex gap-2">
+
+    {% csrf_token %}
+
+    <input type="number"
+           name="quantity"
+           value="1"
+           min="1"
+           max="{{ seat.stock }}"
+           class="form-control">
+
+    <button class="btn btn-primary" type="submit">
+        В корзину
+    </button>
+</form>
                 {% else %}
                     <p class="text-danger">
                         Нет свободных мест

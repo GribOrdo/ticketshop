@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Корзина билетов</h1>
+
+{% if lines %}
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>Мероприятие</th>
+            <th>Категория</th>
+            <th>Цена</th>
+            <th>Количество</th>
+            <th>Сумма</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for line in lines %}
+        <tr>
+            <td>
+                <a href="{{ line.product.get_absolute_url }}">
+                    {{ line.product.event.name }}
+                </a>
+                {% if not line.product.in_stock %}
+                    <p class="text-danger">Продажа недоступна</p>
+                {% endif %}
+            </td>
+
+            <td>{{ line.product.name }}</td>
+            <td>{{ line.product.price }} ₽</td>
+
+            <td>
+                <form method="post"
+                      action="{% url 'cart:add' line.product.pk %}">
+                    {% csrf_token %}
+
+                    <input type="number"
+                           name="quantity"
+                           min="1"
+                           max="99"
+                           value="{{ line.quantity }}">
+
+                    <input type="hidden"
+                           name="replace" value="True">
+
+                    <button class="btn btn-sm btn-secondary">
+                        OK
+                    </button>
+                </form>
+            </td>
+
+            <td>{{ line.total }} ₽</td>
+
+            <td>
+                <form method="post"
+                      action="{% url 'cart:remove' line.product.pk %}">
+                    {% csrf_token %}
+
+                    <button class="btn btn-outline-danger">
+                        Удалить
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4>Стоимость билетов: {{ total }} ₽</h4>
+
+{% else %}
+<p>Корзина пуста.</p>
+{% endif %}
+
+<a href="{% url 'catalog:product_list' %}">
+    Вернуться в афишу
+</a>
+{% endblock %}
