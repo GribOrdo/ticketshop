@@ -45,8 +45,8 @@ class PlatformTests(APITestCase):
     def test_past_hidden(self):
         self.assertEqual(self.client.get(f"/api/catalog/events/{self.past.pk}/").status_code, 404)
 
-    def test_anonymous_me_denied(self):
-        self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+    def test_anonymous_order_denied(self):
+        self.assertEqual(self.submit().status_code, 401)
 
     def test_login_jwt(self):
         r = self.client.post("/api/auth/token/", {"username":"testbuyer", "password":"TestBuyer!241520"})
@@ -59,4 +59,93 @@ class PlatformTests(APITestCase):
                             "password":"Unique!241520Strong", "is_superuser":True}, format="json")
         self.assertEqual(r.status_code, 201)
         self.assertFalse(User.objects.get(username="newbuyer").is_superuser)
+
+    def test_customer_manager_forbidden(self):
+        self.login()
+        self.assertEqual(self.client.get("/api/manager/orders/").status_code, 403)
+
+    def test_manager_allowed(self):
+        self.login(self.manager)
+        self.assertEqual(self.client.get("/api/manager/orders/").status_code, 200)
+
+    def test_order_price_and_stock(self):
+        self.login()
+        r = self.submit(status="done", total=1, items=[{"ticket_id":self.a.pk, "quantity":2, "price":1}])
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["total"], 2000)
+        self.assertEqual(r.data["status"], "new")
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.stock, 8)
+
+    def test_past_order_rejected(self):
+        self.login()
+        self.assertEqual(self.submit([{"ticket_id":self.old.pk,"quantity":1}]).status_code,400)
+        self.assertEqual(Order.objects.count(),0)
+
+    def test_six_across_categories(self):
+        self.login()
+        r = self.submit([{"ticket_id":self.a.pk,"quantity":4},{"ticket_id":self.b.pk,"quantity":3}])
+        self.assertEqual(r.status_code,400)
+        self.assertEqual(Order.objects.count(),0)
+
+    def test_insufficient_stock_rolls_back(self):
+        SeatCategory.objects.filter(pk=self.b.pk).update(stock=0)
+        self.login()
+        r = self.submit([{"ticket_id":self.a.pk,"quantity":1},{"ticket_id":self.b.pk,"quantity":1}],promo="STUDENT10")
+        self.assertEqual(r.status_code,400)
+        self.a.refresh_from_db(); self.promo.refresh_from_db()
+        self.assertEqual(self.a.stock,10)
+        self.assertEqual(self.promo.used_count,0)
+        self.assertFalse(Order.objects.exists())
+
+    def test_foreign_detail_and_cancel(self):
+        self.login()
+        pk = self.submit().data["id"]
+        self.login(self.other)
+        self.assertEqual(self.client.get(f"/api/orders/{pk}/").status_code,404)
+        self.assertEqual(self.client.post(f"/api/orders/{pk}/cancel/").status_code,404)
+
+    def test_promo_preview_and_minimum(self):
+        self.assertEqual(self.client.post("/api/promo/check/",{"code":"student10","subtotal":2000}).data["discount"],200)
+        self.assertEqual(self.client.post("/api/promo/check/",{"code":"STUDENT10","subtotal":1000}).status_code,400)
+
+    def test_promo_rechecked_and_counted(self):
+        self.login()
+        r = self.submit(promo="student10")
+        self.assertEqual(r.status_code,201)
+        self.assertEqual(r.data["total"],1800)
+        self.assertEqual(self.submit(promo="STUDENT10").status_code,400)
+        self.promo.refresh_from_db()
+        self.assertEqual(self.promo.used_count,1)
+
+    def test_expired_promo(self):
+        now = timezone.now()
+        PromoCode.objects.filter(pk=self.promo.pk).update(valid_from=now-timedelta(days=2),valid_to=now-timedelta(days=1))
+        self.login()
+        self.assertEqual(self.submit(promo="STUDENT10").status_code,400)
+        self.assertFalse(Order.objects.exists())
+
+    def test_invalid_status(self):
+        self.login()
+        pk = self.submit().data["id"]
+        self.login(self.manager)
+        self.assertEqual(self.client.post(f"/api/manager/orders/{pk}/status/",{"status":"done"}).status_code,400)
+        self.assertEqual(Order.objects.get(pk=pk).status,"new")
+
+    def test_cancel_restores_only_once(self):
+        self.login()
+        pk = self.submit().data["id"]
+        url = f"/api/orders/{pk}/cancel/"
+        self.assertEqual(self.client.post(url).status_code,200)
+        self.assertEqual(self.client.post(url).status_code,400)
+        self.a.refresh_from_db()
+        self.assertEqual(self.a.stock,10)
+
+    def test_manager_valid_transition(self):
+        self.login()
+        pk = self.submit().data["id"]
+        self.login(self.manager)
+        r = self.client.post(f"/api/manager/orders/{pk}/status/",{"status":"confirmed"})
+        self.assertEqual(r.status_code,200)
+        self.assertEqual(r.data["status"],"confirmed")
 
