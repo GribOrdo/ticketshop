@@ -1,4 +1,9 @@
 from datetime import timedelta
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from decimal import Decimal
 from django.contrib.auth.models import Group
 from django.utils import timezone
@@ -149,3 +154,47 @@ class PlatformTests(APITestCase):
         self.assertEqual(r.status_code,200)
         self.assertEqual(r.data["status"],"confirmed")
 
+    def test_manager_promo_deactivation(self):
+        self.login(self.manager)
+        r = self.client.patch(f"/api/manager/promos/{self.promo.pk}/",{"is_active":False},format="json")
+        self.assertEqual(r.status_code,200)
+        self.login()
+        self.assertEqual(self.submit(promo="STUDENT10").status_code,400)
+
+    def test_pagination_category_venue_filter(self):
+        for i in range(9):
+            Event.objects.create(name=f"Концерт {i}", slug=f"concert-{i}",
+                category=self.event.category, venue=self.event.venue,
+                starts_at=timezone.now()+timedelta(days=2+i))
+        query = {"category": self.event.category_id, "venue": self.event.venue_id, "sort":"date"}
+        response = self.client.get("/api/catalog/events/", query)
+        self.assertEqual(response.data["count"], 10)
+        self.assertEqual(len(response.data["results"]), 8)
+        query["page"] = 2
+        self.assertEqual(len(self.client.get("/api/catalog/events/", query).data["results"]), 2)
+
+    def test_fixed_discount_capped(self):
+        self.promo.discount_type = "fixed"
+        self.promo.value = 10000
+        self.promo.min_order_amount = 0
+        self.promo.save()
+        self.login()
+        response = self.submit(promo="STUDENT10")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["discount"], 2000)
+        self.assertEqual(response.data["total"], 0)
+
+    def test_manager_creates_event_multipart(self):
+        self.login(self.manager)
+        buffer = BytesIO()
+        Image.new("RGB", (10, 10), "blue").save(buffer, format="PNG")
+        with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
+            image = SimpleUploadedFile("poster.png", buffer.getvalue(), content_type="image/png")
+            r = self.client.post("/api/manager/events/", {"title":"Новое мероприятие",
+                "description":"Тест", "category":self.event.category_id, "venue":self.event.venue_id,
+                "starts_at":(timezone.now()+timedelta(days=1)).isoformat(), "is_active":"true", "image":image},
+                format="multipart")
+            self.assertEqual(r.status_code,201)
+            pk = r.data["id"]
+            self.assertTrue(Event.objects.get(pk=pk).image.name)
+            self.assertEqual(self.client.get(f"/api/catalog/events/{pk}/").status_code,200)
