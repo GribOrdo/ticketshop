@@ -18,13 +18,20 @@ from .models import Order, OrderItem
 
 MAX_TICKETS_PER_EVENT = 6
 
+TRANSITIONS = {
+    Order.Status.NEW: [Order.Status.CONFIRMED, Order.Status.CANCELLED],
+    Order.Status.CONFIRMED: [Order.Status.DONE, Order.Status.CANCELLED],
+    Order.Status.DONE: [],
+    Order.Status.CANCELLED: [],
+}
+
 
 class OrderError(Exception):
     """Заказ не может быть оформлен."""
 
 
 @transaction.atomic
-def place_order(user, order_form, cart_items, promo_code=""):
+def place_order(user, order_data, cart_items, promo_code=""):
     if not cart_items:
         raise OrderError("Корзина пуста.")
 
@@ -106,12 +113,8 @@ def place_order(user, order_form, cart_items, promo_code=""):
         discount = calculate_discount(promo, subtotal)
 
     # Создаём заказ.
-    order = order_form.save(commit=False)
-    order.user = user
-    order.promo = promo
-    order.promo_code = promo.code if promo else ""
-    order.discount = discount
-    order.save()
+    order = Order.objects.create(user=user, promo=promo,
+        promo_code=promo.code if promo else "", discount=discount, **order_data)
 
     # Сохраняем позиции и списываем места.
     for product, quantity in prepared_items:
@@ -180,3 +183,18 @@ def cancel_order(order, manager=False):
         )
 
     order.refresh_from_db()
+
+@transaction.atomic
+def change_status(order, target):
+    locked = Order.objects.select_for_update().get(pk=order.pk)
+    if target not in TRANSITIONS.get(locked.status, []):
+        raise OrderError("Такой переход статуса недопустим.")
+    if target == Order.Status.CANCELLED:
+        cancel_order(locked, manager=True)
+        return locked
+    if Order.objects.filter(pk=locked.pk, status=locked.status).update(
+        status=target, updated_at=timezone.now()
+    ) != 1:
+        raise OrderError("Статус изменился. Обновите страницу.")
+    locked.refresh_from_db()
+    return locked

@@ -26,7 +26,7 @@ def checkout(request):
             try:
                 order = place_order(
                     request.user,
-                    form,
+                    form.cleaned_data,
                     cart.items,
                     request.session.get(
                         PROMO_SESSION_KEY, ""
