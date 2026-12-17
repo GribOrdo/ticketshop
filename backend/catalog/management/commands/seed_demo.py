@@ -17,6 +17,10 @@ from promotions.models import PromoCode
 class Command(BaseCommand):
     help = "Создание демонстрационных данных"
 
+    def add_arguments(self, parser):
+        parser.add_argument("--refresh-dates", action="store_true",
+                            help="Обновить даты существующих демонстрационных событий и действующих промокодов.")
+
     def handle(self, *args, **options):
         categories = []
 
@@ -86,6 +90,9 @@ class Command(BaseCommand):
                 },
             )
 
+            if options["refresh_dates"] and event.starts_at <= now:
+                event.starts_at = now + timedelta(days=i + 1)
+                event.save(update_fields=["starts_at"])
             for name, price, stock in [
                 ("Стандарт", "1000.00", 50),
                 ("Комфорт", "1800.00", 30),
@@ -96,6 +103,7 @@ class Command(BaseCommand):
                     name=name,
                     defaults={
                         "price": Decimal(price),
+                        "old_price": Decimal(price) + 300 if name == "Стандарт" else None,
                         "stock": stock,
                     },
                 )
@@ -103,7 +111,7 @@ class Command(BaseCommand):
             if not event.image:
                 self.create_poster(event, i)
 
-        self.create_promos(now)
+        self.create_promos(now, options["refresh_dates"])
         self.create_users()
 
         self.stdout.write(
@@ -151,15 +159,16 @@ class Command(BaseCommand):
             save=True,
         )
 
-    def create_promos(self, now):
+    def create_promos(self, now, refresh_dates=False):
         for code, kind, value, minimum, limit in [
+            ("STUDENT10", "percent", "10", "2000", 100),
             ("WELCOME10", "percent", "10", "1000", 100),
             ("SALE500", "fixed", "500", "1500", 20),
             ("BIGSALE", "fixed", "5000", "0", 10),
             ("LASTONE", "percent", "20", "0", 1),
             ("EXPIRED", "percent", "15", "0", 100),
         ]:
-            PromoCode.objects.get_or_create(
+            promo, _ = PromoCode.objects.get_or_create(
                 code=code,
                 defaults={
                     "discount_type": kind,
@@ -175,6 +184,11 @@ class Command(BaseCommand):
                     "is_active": True,
                 },
             )
+
+            if refresh_dates and code != "EXPIRED" and promo.valid_to <= now:
+                promo.valid_from = now - timedelta(days=1)
+                promo.valid_to = now + timedelta(days=30)
+                promo.save(update_fields=["valid_from", "valid_to"])
 
     def create_users(self):
         User = get_user_model()
