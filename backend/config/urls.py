@@ -16,6 +16,7 @@ router.register("orders", OrderViewSet, basename="order")
 router.register("manager/events", ManagerEventViewSet, basename="manager-event")
 router.register("manager/tickets", ManagerTicketViewSet, basename="manager-ticket")
 router.register("manager/orders", ManagerOrderViewSet, basename="manager-order")
+router.register("manager/promos", ManagerPromoViewSet, basename="manager-promo")
 
 urlpatterns = [
     path("admin/", admin.site.urls),
