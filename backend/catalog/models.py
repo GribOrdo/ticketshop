@@ -124,6 +124,11 @@ class SeatCategory(models.Model):
             MinValueValidator(Decimal("0.01"))
         ],
     )
+    old_price = models.DecimalField(
+        "Старая цена, ₽", max_digits=10, decimal_places=2,
+        null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
     stock = models.PositiveIntegerField(
         "Свободных мест", default=0
     )
