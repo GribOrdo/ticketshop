@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { RootLayout,ShopLayout,ManagerLayout } from './components/Layouts.jsx'
@@ -12,11 +13,11 @@ import { OrdersPage,OrderPage } from './pages/OrdersPages.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import { eventLoader,profileAction } from './routerActions.js'
 import './App.css'
-import CheckoutPage from './pages/CheckoutPage.jsx'
-import ManagerOrders from './manager/ManagerOrders.jsx'
-import ManagerEvents from './manager/ManagerEvents.jsx'
-import ManagerEventForm from './manager/ManagerEventForm.jsx'
-function ManagerPromos(){return <h1>Промокоды — КТ4</h1>}
+const CheckoutPage=lazy(()=>import('./pages/CheckoutPage.jsx'))
+const ManagerOrders=lazy(()=>import('./manager/ManagerOrders.jsx'))
+const ManagerEvents=lazy(()=>import('./manager/ManagerEvents.jsx'))
+const ManagerEventForm=lazy(()=>import('./manager/ManagerEventForm.jsx'))
+const ManagerPromos=lazy(()=>import('./manager/ManagerPromos.jsx'))
 const router=createBrowserRouter([{element:<RootLayout/>,errorElement:<RouteError/>,hydrateFallbackElement:<p>Загрузка…</p>,children:[
     {element:<ShopLayout/>,errorElement:<RouteError/>,children:[
         {index:true,element:<CatalogPage/>},
