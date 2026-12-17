@@ -149,10 +149,20 @@ npm run dev
 
 | Сборка | Размер основного JS | Отдельные чанки |
 |---|---|---|
+| КТ3, до lazy |124 modules transformed. | built in 365ms
 | КТ3, до lazy |dist/index.html                   0.36 kB | gzip:   0.29 kB
 | КТ3, до lazy |dist/assets/index-DLhk60g1.css    3.73 kB | gzip:   1.37 kB
 | КТ3, до lazy |dist/assets/index-DKnKM0O4.js   349.16 kB | gzip: 108.83 kB
-| КТ4, после lazy | Заполнить по npm run build | Заполнить |
+| КТ4, после lazy |122 modules transformed. | built in 305ms
+| КТ4, после lazy |dist/index.html                             0.36 kB | gzip:   0.29 kB
+| КТ4, после lazy |dist/assets/index-DLhk60g1.css              3.73 kB | gzip:   1.37 kB
+| КТ4, после lazy |dist/assets/ManagerEvents-QScFyVuO.js       0.78 kB | gzip:   0.50 kB
+| КТ4, после lazy |dist/assets/ManagerOrders-BUMvw0BK.js       1.55 kB | gzip:   0.93 kB
+| КТ4, после lazy |dist/assets/CheckoutPage-tLtTjW4N.js        2.12 kB | gzip:   1.20 kB
+| КТ4, после lazy |dist/assets/ManagerPromos-zLEDHXAv.js       3.14 kB | gzip:   1.51 kB
+| КТ4, после lazy |dist/assets/ManagerEventForm-6XI9krtL.js    5.73 kB | gzip:   2.27 kB
+| КТ4, после lazy |dist/assets/index-I6MK5iVg.js             342.67 kB | gzip: 107.68 kB
+
 
 Не выдавайте примерные числа за фактические: скопируйте вывод своих сборок.
 
