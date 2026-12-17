@@ -149,7 +149,9 @@ npm run dev
 
 | Сборка | Размер основного JS | Отдельные чанки |
 |---|---|---|
-| КТ3, до lazy | Заполнить по npm run build | Заполнить |
+| КТ3, до lazy |dist/index.html                   0.36 kB | gzip:   0.29 kB
+| КТ3, до lazy |dist/assets/index-DLhk60g1.css    3.73 kB | gzip:   1.37 kB
+| КТ3, до lazy |dist/assets/index-DKnKM0O4.js   349.16 kB | gzip: 108.83 kB
 | КТ4, после lazy | Заполнить по npm run build | Заполнить |
 
 Не выдавайте примерные числа за фактические: скопируйте вывод своих сборок.
