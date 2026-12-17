@@ -1,8 +1,15 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
 db.sqlite3
+db.sqlite3-*
 media/
-.env
+node_modules/
+dist/
+.env*
+!.env.example
 .idea/
+.vs/
 .vscode/
+*.log
